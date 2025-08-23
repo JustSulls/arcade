@@ -1,0 +1,2 @@
+# Path to images for arcade lib
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/arcade/resources/assets/images/items/gemRed.png

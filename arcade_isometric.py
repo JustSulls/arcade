@@ -54,6 +54,22 @@ class MyGame(arcade.Window):
         self.origin_x = SCREEN_WIDTH // 2
         self.origin_y = 100
 
+    def add_sprites_by_name(self, name_list):
+     """
+     Add a red gem sprite to each tile whose text matches a name in name_list.
+     Allows up to 4 sprites per tile.
+     """
+     for name in name_list:
+         # Loop through all tiles
+         for row in range(ROW_COUNT):
+             for col in range(COLUMN_COUNT):
+                 tile = self.grid[row][col]
+                 if tile["text"] == name:
+                     if len(tile["sprites"]) < 4:  # max 4 sprites per tile
+                         sprite = arcade.Sprite(":resources:images/items/gemRed.png", scale=0.5)
+                         tile["sprites"].append(sprite)
+                     break  # stop checking tiles after first match for this name
+
     def grid_to_screen(self, row, col):
         """Convert grid coordinates to screen x, y (center of diamond)."""
         x = self.origin_x + (col - row) * (TILE_WIDTH // 2)
@@ -103,6 +119,9 @@ class MyGame(arcade.Window):
                         sprite_list.append(sprite)
                     sprite_list.draw()
 
+        # Suppose you want to add gems to "Mordor" twice and "Gondor" once
+        names_to_add = ["Mordor", "Mordor", "Gondor"]
+        self.add_sprites_by_name(names_to_add)
 
 
     def on_mouse_press(self, x, y, button, modifiers):
