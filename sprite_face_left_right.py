@@ -44,15 +44,7 @@ class Player(arcade.Sprite):
 
 
 class GameView(arcade.View):
-    """
-    Main application class.
-    """
-
     def __init__(self):
-        """
-        Initializer
-        """
-
         # Call the parent class initializer
         super().__init__()
 
@@ -60,15 +52,17 @@ class GameView(arcade.View):
         self.player_sprite_list = None
 
         # Set up the player info
-        self.player_sprite = None
+        self.gandalf_sprite = None
 
         # Set the background color
         self.background_color = arcade.color.AMAZON
 
         # Textures for left and right facing sprites
-        self.left_texture = arcade.load_texture("sprite-gandalf.jpg")#":resources:images/enemies/bee.png"
-        self.right_texture = self.left_texture.flip_left_right()
-        self.third_texture = arcade.load_texture("sprite-gandalf-2.jpg")
+        self.gandalf_left = arcade.load_texture("sprite-gandalf.jpg")#":resources:images/enemies/bee.png"
+        self.gandalf_right = self.gandalf_left.flip_left_right()
+        self.balrog_left = arcade.load_texture("sprite-balrog.png")#":resources:images/enemies/bee.png"
+        self.balrog_right = self.balrog_left.flip_left_right()
+        #self.third_texture = arcade.load_texture("sprite-gandalf-2.jpg")
         
         # Track current facing direction
         self.facing_right = False
@@ -84,12 +78,12 @@ class GameView(arcade.View):
     def flip_direction(self, delta_time: float):
         """ Flip the direction of the sprite every second """
         if self.A:
-            if GameView.random_one_or_two() == 1:
-                self.player_sprite.texture = self.left_texture
-            else:
-                self.player_sprite.texture = self.right_texture
+        #if GameView.random_one_or_two() == 1:
+            self.gandalf_sprite.texture = self.gandalf_left
+            self.balrog_sprite.texture = self.balrog_left
         else:
-            self.player_sprite.texture = self.third_texture
+            self.gandalf_sprite.texture = self.gandalf_right
+            self.balrog_sprite.texture = self.balrog_right
         #self.facing_right = not self.facing_right
         self.A = not self.A
         
@@ -101,10 +95,15 @@ class GameView(arcade.View):
         self.player_sprite_list = arcade.SpriteList()
 
         # Set up the player
-        self.player_sprite = Player(self.left_texture, self.right_texture)
-        self.player_sprite.center_x = WINDOW_WIDTH / 2
-        self.player_sprite.center_y = WINDOW_HEIGHT / 2
-        self.player_sprite_list.append(self.player_sprite)
+        self.gandalf_sprite = Player(self.gandalf_left, self.gandalf_right)
+        self.gandalf_sprite.center_x = WINDOW_WIDTH / 2
+        self.gandalf_sprite.center_y = WINDOW_HEIGHT / 2
+        self.player_sprite_list.append(self.gandalf_sprite)
+        
+        self.balrog_sprite = Player(self.balrog_left, self.balrog_right)
+        self.balrog_sprite.center_x = WINDOW_WIDTH / 2 + 200
+        self.balrog_sprite.center_y = WINDOW_HEIGHT / 2
+        self.player_sprite_list.append(self.balrog_sprite)
 
     def on_draw(self):
         """

@@ -1,18 +1,71 @@
 import arcade
 
-SCREEN_WIDTH = 800
-SCREEN_HEIGHT = 600
-SCREEN_TITLE = "Simple Board Game"
+SPRITE_SCALING = 0.5
 
-class MyGame(arcade.Window):
+WINDOW_WIDTH = 1280
+WINDOW_HEIGHT = 720
+WINDOW_TITLE = "Sprite Face Left or Right Example"
+
+MOVEMENT_SPEED = 5
+
+# Index of textures, first element faces left, second faces right
+TEXTURE_LEFT = 0
+TEXTURE_RIGHT = 1
+
+class Player(arcade.Sprite):
+
+    def __init__(self, left_texture, right_texture):
+        super().__init__(left_texture, scale=SPRITE_SCALING)
+        self.textures.append(right_texture)
+
+    def update(self, delta_time: float = 1/60):
+        self.center_x += self.change_x
+        self.center_y += self.change_y
+
+        # Figure out if we should face left or right
+        if self.change_x < 0:
+            self.texture = self.textures[TEXTURE_LEFT]
+        elif self.change_x > 0:
+            self.texture = self.textures[TEXTURE_RIGHT]
+
+
+class GameView(arcade.View):
     def __init__(self):
-        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+        super().__init__()
         arcade.set_background_color(arcade.color.AMAZON)
+        
+        # Variables that will hold sprite lists
+        self.player_sprite_list = None
+
+        # Set up the player info
+        self.gandalf_sprite = None
 
         self.board_sprites = arcade.SpriteList()
         self.piece_sprites = arcade.SpriteList()
         self.current_player = 1
         self.board_state = [[0 for _ in range(8)] for _ in range(8)] # Example 8x8 board
+        
+        # Textures for left and right facing sprites
+        self.gandalf_left = arcade.load_texture("sprites/sprite-gandalf.jpg")#":resources:images/enemies/bee.png"
+        self.gandalf_right = self.gandalf_left.flip_left_right()
+        self.balrog_left = arcade.load_texture("sprites/sprite-balrog.png")#":resources:images/enemies/bee.png"
+        self.balrog_right = self.balrog_left.flip_left_right()
+        
+        # Track current facing direction
+        self.facing_right = False
+        self.A = False
+        
+    def flip_direction(self, delta_time: float):
+        """ Flip the direction of the sprite every second """
+        if self.A:
+        #if GameView.random_one_or_two() == 1:
+            self.gandalf_sprite.texture = self.gandalf_left
+            self.balrog_sprite.texture = self.balrog_left
+        else:
+            self.gandalf_sprite.texture = self.gandalf_right
+            self.balrog_sprite.texture = self.balrog_right
+        #self.facing_right = not self.facing_right
+        self.A = not self.A
 
     def setup(self):
         # Create board squares (example)
@@ -23,11 +76,19 @@ class MyGame(arcade.Window):
                 square.center_y = 50 + row * 60
                 self.board_sprites.append(square)
 
-        # Add initial pieces (example)
-        piece = arcade.Sprite("sprite-gandalf.jpg", 0.5)
-        # piece.center_x = ...
-        # piece.center_y = ...
-        self.piece_sprites.append(piece)
+        # Sprite lists
+        self.player_sprite_list = arcade.SpriteList()
+
+        # Set up the player
+        self.gandalf_sprite = Player(self.gandalf_left, self.gandalf_right)
+        self.gandalf_sprite.center_x = WINDOW_WIDTH / 2
+        self.gandalf_sprite.center_y = WINDOW_HEIGHT / 2
+        self.player_sprite_list.append(self.gandalf_sprite)
+        
+        self.balrog_sprite = Player(self.balrog_left, self.balrog_right)
+        self.balrog_sprite.center_x = WINDOW_WIDTH / 2 + 200
+        self.balrog_sprite.center_y = WINDOW_HEIGHT / 2
+        self.player_sprite_list.append(self.balrog_sprite)
 
     def on_draw(self):
         # This command should happen before we start drawing. It will clear
@@ -37,6 +98,7 @@ class MyGame(arcade.Window):
         # Call draw() on all your sprite lists below
         self.board_sprites.draw()
         self.piece_sprites.draw()
+        self.player_sprite_list.draw()
         
 
     def on_mouse_press(self, x, y, button, modifiers):
@@ -44,13 +106,26 @@ class MyGame(arcade.Window):
         pass
 
     def on_update(self, delta_time):
-        # Update game state (e.g., AI moves)
-        pass
+        """ Movement and game logic """
+        # Call update on all sprites (The sprites don't do much in this
+        # example though.)
+        self.player_sprite_list.update(delta_time)
 
 def main():
-    game = MyGame()
+    """ Main function """
+    # Create a window class. This is what actually shows up on screen
+    window = arcade.Window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
+
+    # Create and setup the GameView
+    game = GameView()
     game.setup()
+
+    # Show GameView on screen
+    window.show_view(game)
+
+    # Start the arcade game loop
     arcade.run()
+
 
 if __name__ == "__main__":
     main()
