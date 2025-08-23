@@ -34,9 +34,21 @@ class MyGame(arcade.Window):
         for row in range(ROW_COUNT):
             row_list = []
             for col in range(COLUMN_COUNT):
-                row_list.append({"active": 0, "text": PLACE_NAMES[i]})
+                row_list.append({
+                    "active": 0, 
+                    "text": PLACE_NAMES[i],
+                    "sprites": [] #new: holds up to 4 sprites
+                })
                 i += 1
             self.grid.append(row_list)
+
+        # Example: put 2 sprites on "Mordor"
+        s1 = arcade.Sprite(":resources:images/items/gemRed.png", scale=0.5)
+        s2 = arcade.Sprite(":resources:images/items/gemGreen.png", scale=0.5)
+        self.grid[0][0]["sprites"].extend([s1, s2])
+
+        s3 = arcade.Sprite(":resources:images/items/gemBlue.png", scale=0.5)
+        self.grid[0][0]["sprites"].append(s3)
 
         # Origin point for the grid
         self.origin_x = SCREEN_WIDTH // 2
@@ -77,7 +89,21 @@ class MyGame(arcade.Window):
                     12,
                     anchor_x="center",
                     anchor_y="center"
-                )
+                ) # may want align="center"
+
+                # Draw up to 4 sprites inside the tile using SpriteList
+                tile_sprites = tile["sprites"]
+                if tile_sprites:
+                    offsets = [(-15, 10), (15, 10), (-15, -10), (15, -10)]
+                    sprite_list = arcade.SpriteList()
+                    for idx, sprite in enumerate(tile_sprites[:4]):
+                        ox, oy = offsets[idx]
+                        sprite.center_x = cx + ox
+                        sprite.center_y = cy + oy
+                        sprite_list.append(sprite)
+                    sprite_list.draw()
+
+
 
     def on_mouse_press(self, x, y, button, modifiers):
         """Optional: toggle tile color when clicked."""
