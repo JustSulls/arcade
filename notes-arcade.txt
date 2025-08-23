@@ -1,2 +1,6 @@
 # Path to images for arcade lib
 /Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/arcade/resources/assets/images/items/gemRed.png
+
+take current arcade_isometric.py and the one saved in the most recent commit and compare the two, 
+find the changes about bigger tiles and reversing mordor and shire and add those back in this,
+but use this un commited one for proper add_sprites_by_name()
