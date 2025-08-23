@@ -8,15 +8,17 @@ ROW_COUNT = 4
 COLUMN_COUNT = 4
 
 # Tile size
-TILE_WIDTH = 100
-TILE_HEIGHT = 50
+TILE_WIDTH = 200
+TILE_HEIGHT = 100
 
-SCREEN_WIDTH = 600
+SCREEN_WIDTH = 900
 SCREEN_HEIGHT = 600
 
-PLACE_NAMES = ['Mordor', 'Gondor', 'Rohan', 'Gap of Rohan', 'Dagorlad', 'Fangorn',
-               'Moria', 'Endewaith', 'Mirkwood', 'Misty Mountains', 'Eregion', 'Cardolan',
-               'The High Pass', 'Rhudaur', 'Arthedain', 'The Shire']
+
+PLACE_NAMES = ['The Shire', 'Cardolan', 'Endewaith', 'Gap of Rohan',
+               'Arthedain', 'Eregion', 'Moria', 'Rohan', 
+               'Rhudaur', 'Misty Mountains', 'Fangorn', 'Gondor',
+               'The High Pass', 'Mirkwood', 'Dagorlad', 'Mordor']
 
 class MyGame(arcade.Window):
     def __init__(self):
@@ -24,8 +26,17 @@ class MyGame(arcade.Window):
         arcade.set_background_color(arcade.color.ASH_GREY)
 
         # Each tile stores {active: 0/1, text: str}
-        self.grid = [[{"active": 0, "text": f"{row},{col}"}  # <-- custom init text
-                      for col in range(COLUMN_COUNT)] for row in range(ROW_COUNT)]
+        # self.grid = [[{"active": 0, "text": f"{row},{col}"}  # <-- custom init text
+        #              for col in range(COLUMN_COUNT)] for row in range(ROW_COUNT)]
+        
+        self.grid = []
+        i = 0
+        for row in range(ROW_COUNT):
+            row_list = []
+            for col in range(COLUMN_COUNT):
+                row_list.append({"active": 0, "text": PLACE_NAMES[i]})
+                i += 1
+            self.grid.append(row_list)
 
         # Origin point for the grid
         self.origin_x = SCREEN_WIDTH // 2
