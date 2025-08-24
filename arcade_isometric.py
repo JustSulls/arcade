@@ -23,11 +23,72 @@ PLACE_NAMES = [
     'The High Pass', 'Mirkwood', 'Dagorlad', 'Mordor'
 ]
 
+HEART_CARDS = [
+    ":resources:images/cards/cardHearts2.png",
+    ":resources:images/cards/cardHearts3.png",
+    ":resources:images/cards/cardHearts4.png",
+    ":resources:images/cards/cardHearts5.png",
+    ":resources:images/cards/cardHearts6.png",
+    ":resources:images/cards/cardHearts7.png",
+    ":resources:images/cards/cardHearts8.png",
+    ":resources:images/cards/cardHearts9.png",
+    ":resources:images/cards/cardHearts10.png"
+]
+SPADE_CARDS = [
+    ":resources:images/cards/cardSpades2.png",
+    ":resources:images/cards/cardSpades3.png",
+    ":resources:images/cards/cardSpades4.png",
+    ":resources:images/cards/cardSpades5.png",
+    ":resources:images/cards/cardSpades6.png",
+    ":resources:images/cards/cardSpades7.png",
+    ":resources:images/cards/cardSpades8.png",
+    ":resources:images/cards/cardSpades9.png",
+    ":resources:images/cards/cardSpades10.png"
+]
+
+# CARD_MAPPING = {
+#     "The Shire": ":resources:images/cards/cardHearts2.png",
+#     "Cardolan": ":resources:images/cards/cardHearts3.png",
+#     "Endewaith": ":resources:images/cards/cardHearts4.png",
+#     "Gap of Rohan": ":resources:images/cards/cardHearts5.png",
+#     "Arthedain": ":resources:images/cards/cardHearts6.png",
+#     "Eregion": ":resources:images/cards/cardHearts7.png",
+#     "Moria": ":resources:images/cards/cardHearts8.png",
+#     "Rohan": ":resources:images/cards/cardHearts9.png",
+#     "Rhudaur": ":resources:images/cards/cardHearts10.png",
+
+#     "Misty Mountains": ":resources:images/cards/cardSpades2.png",
+#     "Fangorn": ":resources:images/cards/cardSpades3.png",
+#     "Gondor": ":resources:images/cards/cardSpades4.png",
+#     "The High Pass": ":resources:images/cards/cardSpades5.png",
+#     "Mirkwood": ":resources:images/cards/cardSpades6.png",
+#     "Dagorlad": ":resources:images/cards/cardSpades7.png",
+#     "Mordor": ":resources:images/cards/cardSpades8.png",
+#     # Two extra places get the last two cards:
+#     "Mordor": ":resources:images/cards/cardSpades9.png",
+#     "The Shire": ":resources:images/cards/cardSpades10.png",
+# }
+
+CARD_MAPPING = {
+    "The Shire": [
+        ":resources:images/cards/cardHearts2.png",
+        ":resources:images/cards/cardSpades10.png",
+    ],
+    "Mordor": [
+        ":resources:images/cards/cardSpades8.png",
+        ":resources:images/cards/cardSpades9.png",
+    ],
+    "Rohan": [
+        ":resources:images/cards/cardHearts9.png",
+    ]
+    # ...etc
+}
+
 
 class MyGame(arcade.Window):
     def __init__(self):
         super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, "Isometric Grid with Text + Sprites + 3D")
-        arcade.set_background_color(arcade.color.ASH_GREY)
+        arcade.set_background_color(arcade.color.ARTICHOKE)
 
         # Build the grid
         self.grid = []
@@ -53,21 +114,39 @@ class MyGame(arcade.Window):
         y = self.origin_y + (col + row) * (TILE_HEIGHT // 2)
         return x, y
 
-    def add_sprites_by_name(self, name_list):
-        """Add a red gem to each matching tile name (max 4 per tile)."""
-        for name in name_list:
-            found = False
+    # def add_sprites_by_name(self, name_list):
+    #     """Add a red gem to each matching tile name (max 4 per tile)."""
+    #     for name in name_list:
+    #         found = False
+    #         for row in range(ROW_COUNT):
+    #             for col in range(COLUMN_COUNT):
+    #                 tile = self.grid[row][col]
+    #                 if tile["text"] == name:
+    #                     if len(tile["sprites"]) < 4:
+    #                         sprite = arcade.Sprite(":resources:images/items/gemRed.png", scale=0.5)
+    #                         tile["sprites"].append(sprite)
+    #                     found = True
+    #                     break
+    #             if found:
+    #                 break
+
+    def add_card_sprites(self, place_mapping):
+        """
+        Add one or more card sprites to each place.
+        place_mapping: dict[str, list[str]]
+        """
+        for place, textures in place_mapping.items():
             for row in range(ROW_COUNT):
                 for col in range(COLUMN_COUNT):
                     tile = self.grid[row][col]
-                    if tile["text"] == name:
-                        if len(tile["sprites"]) < 4:
-                            sprite = arcade.Sprite(":resources:images/items/gemRed.png", scale=0.5)
-                            tile["sprites"].append(sprite)
-                        found = True
+                    if tile["text"] == place:
+                        for texture in textures:
+                            if len(tile["sprites"]) < 4:
+                                sprite = arcade.Sprite(texture, scale=0.5)
+                                tile["sprites"].append(sprite)
                         break
-                if found:
-                    break
+
+
 
     def draw_3d_tile(self, cx, cy, top_color, left_color, right_color, height):
         """Draw a single isometric prism tile at center (cx, cy)."""
@@ -162,7 +241,9 @@ def main():
         'The Shire', 'The Shire', 'The Shire', 'The Shire',
         'Rhudaur', 'Arthedain', 'Eregion', 'Cardolan', 'Endewaith'
     ]
-    window.add_sprites_by_name(names_to_add)
+    #window.add_sprites_by_name(names_to_add)
+    # Example: assign each place its unique card
+    window.add_card_sprites(CARD_MAPPING)
 
     arcade.run()
 
